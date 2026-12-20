@@ -1,3 +1,6 @@
+Created By : Mohamed SAIFI, Mohammed EL HIMAR, Laila NINEFLAS
+Supervied By : Mohamed Yousfi
+
 # Projet E-Bank — Parcours Sécurisé de Demande de Crédit
 
 Application distribuée E-Bank complétée avec un parcours complet et sécurisé de demande de crédit, depuis le dépôt par le client (via **Angular** ou **Telegram + MCP**) jusqu'à la décision du conseiller, avec **Keycloak (OIDC / OAuth 2.0)**, **Apache Kafka** et l'extension **Journal d'audit**.
