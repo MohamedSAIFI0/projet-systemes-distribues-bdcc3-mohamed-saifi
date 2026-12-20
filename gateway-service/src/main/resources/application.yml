@@ -1,15 +1,43 @@
-#spring:
-#  cloud:
-#    gateway:
-#      server:
-#        webflux:
-#          routes:
-#            - id : r1
-#              uri : http://localhost:8056
-#              predicates:
-#                 Path= /customers/**
-#            - id : r2
-#              uri : http://localhost:8057
-#              predicates:
-#                 Path= /accounts/**
-
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            corsConfigurations:
+              '[/**]':
+                allowedOrigins:
+                  - "http://localhost:4200"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders:
+                  - "*"
+                allowCredentials: true
+                maxAge: 3600
+          routes:
+            - id: credit-service
+              uri: lb://CREDIT-SERVICE
+              predicates:
+                - Path=/api/credits/**
+            - id: notification-service
+              uri: lb://NOTIFICATION-SERVICE
+              predicates:
+                - Path=/api/notifications/**
+            - id: audit-service
+              uri: lb://AUDIT-SERVICE
+              predicates:
+                - Path=/api/audit/**
+            - id: customer-service
+              uri: lb://CUSTOMER-SERVICE
+              predicates:
+                - Path=/customers/**
+            - id: ebank-service
+              uri: lb://EBANK-SERVICE
+              predicates:
+                - Path=/accounts/**

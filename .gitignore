@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local runtime data & frontend ###
+data/
+node_modules/
+ebank-frontend/dist/
+ebank-frontend/.angular/
+.env
+
