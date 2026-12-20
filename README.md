@@ -177,3 +177,27 @@ Ouvrez ensuite `http://localhost:4200`.
 .\mvnw.cmd -f audit-service\pom.xml test
 .\mvnw.cmd -f ebank-bot\pom.xml test -Dtest=TelegramBotServiceTest
 ```
+
+---
+
+## Interface & Parcours de bout en bout
+
+L’interface Angular (`ebank-frontend`) propose un parcours séparé par rôle avec une barre latérale sombre, des icônes `lucide-angular`, un simulateur de crédit en temps réel, un centre de notifications dans l’en-tête (`GET /api/notifications/me/unread-count`) et la persistance des codes de liaison Telegram actifs après rechargement (`GET /api/credits/telegram/link-status`).
+
+### 1. Authentification Keycloak (OIDC / PKCE)
+![Connexion Keycloak](docs/screenshots/01-login-keycloak.png)
+
+### 2. Simulateur & Dépôt de crédit (`client1` — `/client/simulateur`)
+![Simulateur de crédit](docs/screenshots/02-client-simulator.png)
+
+### 3. Suivi des demandes (`client1` — `/client/demandes`)
+![Mes demandes](docs/screenshots/03-client-demandes.png)
+
+### 4. Liaison Telegram persistante (`client1` — `/client/telegram`)
+![Liaison Telegram](docs/screenshots/04-client-telegram.png)
+
+### 5. Tableau de bord Conseiller (`conseiller1` — `/conseiller/tableau-de-bord`)
+![Tableau de bord Conseiller](docs/screenshots/05-advisor-dashboard.png)
+
+### 6. Décision & Historique du dossier (`conseiller1`)
+![Historique du dossier](docs/screenshots/06-advisor-audit-drawer.png)
