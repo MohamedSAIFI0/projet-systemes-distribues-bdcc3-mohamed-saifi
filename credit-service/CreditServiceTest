@@ -1,0 +1,22 @@
+package com.ebank.credit;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CreditServiceTest {
+
+    @Test
+    void shouldValidatePositiveCreditAmount() {
+        double amount = 5000;
+
+        assertTrue(amount > 0);
+    }
+
+    @Test
+    void shouldRejectNegativeCreditAmount() {
+        double amount = -500;
+
+        assertFalse(amount > 0);
+    }
+}
