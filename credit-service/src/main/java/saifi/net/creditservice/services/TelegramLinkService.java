@@ -53,7 +53,10 @@ public class TelegramLinkService {
     public TelegramLinkStatusResponse getStatusByClientId(String clientId) {
         return linkRepository.findByClientId(clientId)
                 .map(link -> new TelegramLinkStatusResponse(true, link.getTelegramUsername(), link.getLinkedAt(), link.getClientName()))
-                .orElse(new TelegramLinkStatusResponse(false, null, null, null));
+                .orElseGet(() -> codeRepository
+                        .findFirstByClientIdAndUsedFalseAndExpiresAtAfterOrderByExpiresAtDesc(clientId, Instant.now())
+                        .map(pending -> new TelegramLinkStatusResponse(false, null, null, null, pending.getCode(), pending.getExpiresAt()))
+                        .orElse(new TelegramLinkStatusResponse(false, null, null, null)));
     }
 
     @Transactional(readOnly = true)
