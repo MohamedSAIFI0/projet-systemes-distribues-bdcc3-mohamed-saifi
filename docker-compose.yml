@@ -37,6 +37,7 @@ services:
       KC_HTTP_ENABLED: "true"
     volumes:
       - ./infra/keycloak/ebank-realm.json:/opt/keycloak/data/import/ebank-realm.json:ro
+      - ./infra/keycloak/themes/ebank:/opt/keycloak/themes/ebank:ro
 
 volumes:
   kafka_data:
