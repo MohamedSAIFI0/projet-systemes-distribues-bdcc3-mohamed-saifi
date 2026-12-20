@@ -13,6 +13,10 @@ export class NotificationApiService {
     return this.http.get<NotificationItem[]>(`${this.baseUrl}/me`);
   }
 
+  unreadCount(): Observable<{ unreadCount: number }> {
+    return this.http.get<{ unreadCount: number }>(`${this.baseUrl}/me/unread-count`);
+  }
+
   markAsRead(id: number): Observable<NotificationItem> {
     return this.http.patch<NotificationItem>(`${this.baseUrl}/${id}/read`, {});
   }
