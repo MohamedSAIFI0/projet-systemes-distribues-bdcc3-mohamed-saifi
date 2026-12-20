@@ -177,14 +177,3 @@ Ouvrez ensuite `http://localhost:4200`.
 .\mvnw.cmd -f audit-service\pom.xml test
 .\mvnw.cmd -f ebank-bot\pom.xml test -Dtest=TelegramBotServiceTest
 ```
-
----
-
-## Captures d'écran
-
-Ajoutez les captures d'écran de votre démonstration dans `docs/screenshots/` :
-- `docs/screenshots/keycloak-login.png` — Connexion OpenID Connect
-- `docs/screenshots/client-space.png` — Espace client (formulaire, demandes, liaison Telegram, notifications)
-- `docs/screenshots/telegram-flow.png` — Échange Telegram avec récapitulatif et confirmation
-- `docs/screenshots/advisor-dashboard.png` — Tableau de bord conseiller et filtre de période
-- `docs/screenshots/audit-trail.png` — Historique d'audit par référence
