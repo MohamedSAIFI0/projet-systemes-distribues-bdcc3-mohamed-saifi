@@ -1,0 +1,22 @@
+package saifi.net.creditservice.dto;
+
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
+import java.math.BigDecimal;
+
+public record CreateCreditRequestDto(
+        @NotNull(message = "Le montant est obligatoire")
+        @DecimalMin(value = "1000.00", message = "Le montant minimum est de 1 000 DH")
+        @DecimalMax(value = "5000000.00", message = "Le montant maximum est de 5 000 000 DH")
+        BigDecimal montant,
+
+        @NotNull(message = "La durée est obligatoire")
+        @Min(value = 3, message = "La durée minimum est de 3 mois")
+        @Max(value = 360, message = "La durée maximum est de 360 mois")
+        Integer dureeMois
+) {
+}
