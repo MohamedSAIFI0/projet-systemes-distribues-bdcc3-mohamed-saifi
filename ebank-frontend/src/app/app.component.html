@@ -1,3 +1,6 @@
+@if (!auth.isAuthenticated()) {
+  <router-outlet />
+} @else {
 <div class="app-frame">
   <!-- Obsidian Left Sidebar -->
   <aside class="sidebar">
@@ -59,7 +62,7 @@
     <header class="utility-bar">
       <div class="utility-left">
         <span class="env-dot"></span>
-        <span class="utility-brand">Espace Sécurisé</span>
+        <span class="utility-brand">{{ auth.isAdvisor() ? 'Portail Conseiller' : 'Portail Client' }}</span>
       </div>
 
       <div class="utility-right">
@@ -129,3 +132,4 @@
     </main>
   </div>
 </div>
+}

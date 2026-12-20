@@ -222,6 +222,7 @@
 
 .bell-trigger {
   position: relative;
+  z-index: 51;
   width: 36px;
   height: 36px;
   border-radius: 999px;

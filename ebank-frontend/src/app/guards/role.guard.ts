@@ -8,6 +8,10 @@ class RoleAccess {
   private readonly router = inject(Router);
 
   canActivate(requiredRole: 'CLIENT' | 'CONSEILLER'): boolean {
+    if (!this.auth.isAuthenticated()) {
+      void this.router.navigateByUrl('/login');
+      return false;
+    }
     const allowed = requiredRole === 'CLIENT' ? this.auth.isClient() : this.auth.isAdvisor();
     if (allowed) {
       return true;
