@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Subscription, interval } from 'rxjs';
 import {
   AuditEntry,
   CreditChannel,
@@ -18,7 +19,7 @@ import { CreditApiService } from '../../services/credit-api.service';
   templateUrl: './advisor-dashboard.component.html',
   styleUrl: './advisor-dashboard.component.css'
 })
-export class AdvisorDashboardComponent implements OnInit {
+export class AdvisorDashboardComponent implements OnInit, OnDestroy {
   private readonly creditApi = inject(CreditApiService);
   private readonly auditApi = inject(AuditApiService);
 
@@ -39,9 +40,17 @@ export class AdvisorDashboardComponent implements OnInit {
   auditReference = signal<string | null>(null);
   auditEntries = signal<AuditEntry[]>([]);
   auditError = signal<string | null>(null);
+  loadingAudit = signal(false);
+
+  private pollSub?: Subscription;
 
   ngOnInit(): void {
     this.loadData();
+    this.pollSub = interval(20000).subscribe(() => this.loadData());
+  }
+
+  ngOnDestroy(): void {
+    this.pollSub?.unsubscribe();
   }
 
   loadData(): void {
@@ -112,14 +121,22 @@ export class AdvisorDashboardComponent implements OnInit {
   loadAudit(reference: string): void {
     this.auditReference.set(reference);
     this.auditError.set(null);
+    this.loadingAudit.set(true);
     this.auditApi.byReference(reference).subscribe({
-      next: (entries) => this.auditEntries.set(entries),
-      error: () => this.auditError.set('Service d’audit indisponible.')
+      next: (entries) => {
+        this.auditEntries.set(entries);
+        this.loadingAudit.set(false);
+      },
+      error: () => {
+        this.auditError.set('Service d’audit indisponible.');
+        this.loadingAudit.set(false);
+      }
     });
   }
 
   closeAudit(): void {
     this.auditReference.set(null);
     this.auditEntries.set([]);
+    this.auditError.set(null);
   }
 }
