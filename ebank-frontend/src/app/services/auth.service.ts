@@ -17,20 +17,12 @@ export class AuthService {
       return this.keycloak.authenticated ?? false;
     }
     const authenticated = await this.keycloak.init({
-      onLoad: 'check-sso',
+      onLoad: 'login-required',
       pkceMethod: 'S256',
       checkLoginIframe: false
     });
     this.initialized = true;
     return authenticated;
-  }
-
-  isAuthenticated(): boolean {
-    return this.keycloak.authenticated ?? false;
-  }
-
-  login(): void {
-    void this.keycloak.login({ redirectUri: window.location.origin });
   }
 
   async getValidToken(): Promise<string | undefined> {

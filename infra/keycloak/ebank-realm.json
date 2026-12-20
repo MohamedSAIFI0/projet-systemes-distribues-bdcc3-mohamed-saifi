@@ -2,7 +2,6 @@
   "realm": "ebank-realm",
   "enabled": true,
   "displayName": "E-Bank",
-  "loginTheme": "ebank",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
   "resetPasswordAllowed": false,
