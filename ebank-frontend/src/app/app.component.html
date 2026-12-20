@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-logo">E-Bank</span>
+      <span class="brand-subtitle">Portail Crédit</span>
+    </div>
+
+    <nav class="nav-links">
+      @if (auth.isClient()) {
+        <a routerLink="/client" routerLinkActive="active">Espace Client</a>
+      }
+      @if (auth.isAdvisor()) {
+        <a routerLink="/conseiller" routerLinkActive="active">Tableau de bord Conseiller</a>
+      }
+    </nav>
+
+    <div class="user-panel">
+      <span class="user-name">{{ auth.fullName }}</span>
+      <span class="badge badge-info">{{ roleLabel() }}</span>
+      <button class="btn btn-secondary btn-sm" (click)="auth.logout()">Déconnexion</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

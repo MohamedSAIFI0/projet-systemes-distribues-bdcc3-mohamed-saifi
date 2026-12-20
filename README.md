@@ -1,5 +1,5 @@
 Created By : Mohamed SAIFI, Mohammed EL HIMAR, Laila NINEFLAS
-Supervied By : Mohamed Yousfi
+Supervied By : Mohamed YOUSSFI
 
 # Projet E-Bank — Parcours Sécurisé de Demande de Crédit
 

@@ -1,0 +1,188 @@
+<div class="grid-two">
+  <section class="card">
+    <div class="card-header">
+      <h2>Nouvelle demande de crédit</h2>
+      <span class="badge badge-info">Canal Angular</span>
+    </div>
+
+    <div class="form-group">
+      <label for="montant">Montant souhaité (DH)</label>
+      <input
+        id="montant"
+        type="number"
+        min="1000"
+        max="5000000"
+        step="500"
+        [(ngModel)]="montant"
+        [disabled]="awaitingConfirmation() || submitting()" />
+    </div>
+
+    <div class="form-group">
+      <label for="duree">Durée de remboursement (mois)</label>
+      <input
+        id="duree"
+        type="number"
+        min="3"
+        max="360"
+        [(ngModel)]="dureeMois"
+        [disabled]="awaitingConfirmation() || submitting()" />
+    </div>
+
+    @if (formError()) {
+      <div class="alert alert-danger">{{ formError() }}</div>
+    }
+
+    @if (createdReference()) {
+      <div class="alert alert-success">
+        Demande enregistrée avec succès. Référence :
+        <strong>{{ createdReference() }}</strong>
+      </div>
+    }
+
+    @if (!awaitingConfirmation()) {
+      <button class="btn btn-primary" (click)="prepareConfirmation()">
+        Vérifier et continuer
+      </button>
+    } @else {
+      <div class="confirm-box">
+        <p><strong>Récapitulatif à confirmer :</strong></p>
+        <p>Montant : <strong>{{ montant | number:'1.2-2' }} DH</strong></p>
+        <p>Durée : <strong>{{ dureeMois }} mois</strong></p>
+        <div class="actions-row">
+          <button class="btn btn-success" (click)="confirmSubmit()" [disabled]="submitting()">
+            {{ submitting() ? 'Envoi...' : 'Confirmer le dépôt' }}
+          </button>
+          <button class="btn btn-secondary" (click)="cancelConfirmation()" [disabled]="submitting()">
+            Modifier
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Association Telegram</h2>
+      @if (telegramStatus()?.linked) {
+        <span class="badge badge-success">Associé</span>
+      } @else {
+        <span class="badge badge-muted">Non associé</span>
+      }
+    </div>
+
+    @if (telegramStatus()?.linked) {
+      <p class="muted">
+        Votre compte E-Bank est lié à Telegram
+        @if (telegramStatus()?.telegramUsername) {
+          (<strong>&#64;{{ telegramStatus()?.telegramUsername }}</strong>)
+        }.
+      </p>
+      <p class="muted">
+        Les demandes confirmées sur le bot Telegram apparaissent automatiquement dans votre suivi ci-dessous.
+      </p>
+      <button class="btn btn-outline-danger" (click)="unlinkTelegram()">
+        Dissocier le compte Telegram
+      </button>
+    } @else {
+      <p class="muted">
+        Associez votre compte Telegram pour déposer des demandes de crédit directement via le chatbot MCP.
+      </p>
+      <button class="btn btn-primary" (click)="generateTelegramCode()">
+        Générer un code de liaison
+      </button>
+
+      @if (linkCode(); as code) {
+        <div class="code-box">
+          <p>Envoyez cette commande au bot Telegram avant expiration :</p>
+          <code>/link {{ code.code }}</code>
+          <small>Valable jusqu’à {{ code.expiresAt | date:'HH:mm:ss' }}</small>
+        </div>
+      }
+    }
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Notifications ({{ unreadCount() }} non lue(s))</h2>
+    <button class="btn btn-secondary btn-sm" (click)="refreshAll()">Actualiser</button>
+  </div>
+
+  @if (notifications().length === 0) {
+    <p class="muted">Aucune notification de décision pour le moment.</p>
+  } @else {
+    <div class="notifications-list">
+      @for (item of notifications(); track item.id) {
+        <div class="notification-item" [class.unread]="!item.read">
+          <div>
+            <div class="notification-title">
+              <span class="badge" [class.badge-success]="item.statut === 'ACCEPTEE'" [class.badge-danger]="item.statut === 'REFUSEE'">
+                {{ item.statut }}
+              </span>
+              <strong>{{ item.reference }}</strong>
+              <span class="muted">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <p>{{ item.message }}</p>
+          </div>
+          @if (!item.read) {
+            <button class="btn btn-secondary btn-sm" (click)="markNotificationRead(item)">
+              Marquer comme lue
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Mes demandes de crédit</h2>
+    <span class="muted">{{ requests().length }} demande(s)</span>
+  </div>
+
+  @if (requests().length === 0) {
+    <p class="muted">Vous n’avez pas encore déposé de demande de crédit.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Date</th>
+            <th>Canal</th>
+            <th>Montant</th>
+            <th>Durée</th>
+            <th>Statut</th>
+            <th>Motif</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (req of requests(); track req.reference) {
+            <tr>
+              <td><strong>{{ req.reference }}</strong></td>
+              <td>{{ req.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <span class="badge" [class.badge-info]="req.canal === 'ANGULAR'" [class.badge-telegram]="req.canal === 'TELEGRAM'">
+                  {{ req.canal }}
+                </span>
+              </td>
+              <td>{{ req.montant | number:'1.2-2' }} DH</td>
+              <td>{{ req.dureeMois }} mois</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-warning]="req.statut === 'EN_ATTENTE'"
+                  [class.badge-success]="req.statut === 'ACCEPTEE'"
+                  [class.badge-danger]="req.statut === 'REFUSEE'">
+                  {{ req.statut }}
+                </span>
+              </td>
+              <td>{{ req.motifDecision || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
