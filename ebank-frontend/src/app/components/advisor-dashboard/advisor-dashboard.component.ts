@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Check, History, RotateCcw, SlidersHorizontal, X, LucideAngularModule } from 'lucide-angular';
 import { Subscription, interval } from 'rxjs';
 import {
   AuditEntry,
@@ -15,13 +16,15 @@ import { CreditApiService } from '../../services/credit-api.service';
 @Component({
   selector: 'app-advisor-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LucideAngularModule],
   templateUrl: './advisor-dashboard.component.html',
   styleUrl: './advisor-dashboard.component.css'
 })
 export class AdvisorDashboardComponent implements OnInit, OnDestroy {
   private readonly creditApi = inject(CreditApiService);
   private readonly auditApi = inject(AuditApiService);
+
+  readonly icons = { Check, History, RotateCcw, SlidersHorizontal, X };
 
   fromDate = '';
   toDate = '';
@@ -51,6 +54,11 @@ export class AdvisorDashboardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.pollSub?.unsubscribe();
+  }
+
+  setStatusFilter(status: CreditStatus | ''): void {
+    this.statusFilter = status;
+    this.loadData();
   }
 
   loadData(): void {

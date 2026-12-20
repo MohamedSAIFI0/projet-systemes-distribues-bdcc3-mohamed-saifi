@@ -2,41 +2,41 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ArrowRight, Check, LucideAngularModule } from 'lucide-angular';
 import { CreditApiService } from '../../services/credit-api.service';
 
 @Component({
   selector: 'app-client-simulateur',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
   template: `
-    <div class="page-header">
-      <div class="page-eyebrow">Financement Personnel</div>
-      <h1 class="page-title">Simulateur &amp; Demande de Crédit</h1>
-      <p class="page-subtitle">Estimez vos mensualités en temps réel avant de déposer votre dossier.</p>
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Simulateur de crédit</h1>
+        <p class="page-subtitle">Ajustez le montant et la durée pour estimer votre mensualité avant de déposer.</p>
+      </div>
     </div>
 
-    <div class="sim-layout">
-      <!-- Left: Controls & Submission -->
-      <section class="bank-card">
-        <h2 class="section-heading">Paramètres du prêt</h2>
-
-        <div class="preset-row">
+    <div class="sim-grid">
+      <!-- Left: Minimal Controls -->
+      <section class="surface-card">
+        <div class="segmented-track" role="tablist">
           @for (preset of ratePresets; track preset.label) {
             <button
               type="button"
-              class="preset-pill"
+              class="seg-item"
               [class.active]="tauxAnnuel() === preset.rate"
               (click)="tauxAnnuel.set(preset.rate)">
               <span>{{ preset.label }}</span>
-              <span class="mono">{{ preset.rate }}%</span>
+              <span class="mono seg-rate">{{ preset.rate }}%</span>
             </button>
           }
         </div>
 
-        <div class="slider-block">
-          <div class="slider-head">
+        <div class="slider-group">
+          <div class="slider-top">
             <label for="montant-input">Montant souhaité</label>
-            <div class="input-unit">
+            <div class="pill-input">
               <input
                 id="montant-input"
                 type="number"
@@ -51,22 +51,22 @@ import { CreditApiService } from '../../services/credit-api.service';
           </div>
           <input
             type="range"
-            class="bank-range"
+            class="range-track"
             [ngModel]="montant()"
             (ngModelChange)="onMontantChange($event)"
             min="1000"
             max="5000000"
             step="1000" />
-          <div class="range-limits mono">
+          <div class="range-scale mono">
             <span>1 000 DH</span>
             <span>5 000 000 DH</span>
           </div>
         </div>
 
-        <div class="slider-block">
-          <div class="slider-head">
+        <div class="slider-group">
+          <div class="slider-top">
             <label for="duree-input">Durée de remboursement</label>
-            <div class="input-unit">
+            <div class="pill-input">
               <input
                 id="duree-input"
                 type="number"
@@ -81,13 +81,13 @@ import { CreditApiService } from '../../services/credit-api.service';
           </div>
           <input
             type="range"
-            class="bank-range"
+            class="range-track"
             [ngModel]="dureeMois()"
             (ngModelChange)="onDureeChange($event)"
             min="3"
             max="360"
             step="1" />
-          <div class="range-limits mono">
+          <div class="range-scale mono">
             <span>3 mois</span>
             <span>{{ (dureeMois() / 12) | number:'1.0-1' }} ans</span>
             <span>360 mois</span>
@@ -95,43 +95,48 @@ import { CreditApiService } from '../../services/credit-api.service';
         </div>
 
         @if (formError()) {
-          <div class="alert alert-error">{{ formError() }}</div>
+          <div class="notice notice-error">{{ formError() }}</div>
         }
 
         @if (createdReference()) {
-          <div class="alert alert-success success-box">
+          <div class="notice notice-success success-row">
             <div>
-              <strong>Demande enregistrée</strong> — Référence
-              <span class="mono">{{ createdReference() }}</span>
+              Demande enregistrée · <span class="mono"><strong>{{ createdReference() }}</strong></span>
             </div>
-            <a routerLink="/client/demandes" class="btn btn-dark btn-sm">Voir mes demandes</a>
+            <a routerLink="/client/demandes" class="btn-inline primary">
+              Voir mes demandes
+              <lucide-icon [img]="icons.ArrowRight" [size]="14" />
+            </a>
           </div>
         }
 
         @if (!awaitingConfirmation()) {
-          <button type="button" class="btn btn-primary btn-full" (click)="prepareConfirmation()">
-            Vérifier et continuer
-          </button>
+          <div class="action-row">
+            <button type="button" class="btn-action btn-obsidian" (click)="prepareConfirmation()">
+              Vérifier et continuer
+              <lucide-icon [img]="icons.ArrowRight" [size]="15" />
+            </button>
+          </div>
         } @else {
-          <div class="confirm-box">
-            <p class="confirm-title">Confirmation du dépôt</p>
-            <p class="confirm-desc">
-              Vous allez soumettre une demande de
-              <strong class="mono">{{ montant() | number:'1.2-2' }} DH</strong>
+          <div class="surface-beige confirm-panel">
+            <p class="confirm-title">Confirmer le dépôt</p>
+            <p class="confirm-copy">
+              Demande de <strong class="mono">{{ montant() | number:'1.2-2' }} DH</strong>
               sur <strong class="mono">{{ dureeMois() }} mois</strong>
-              (mensualité indicative de <strong class="mono">{{ mensualite() | number:'1.2-2' }} DH/mois</strong>).
+              (mensualité estimée : <strong class="mono">{{ mensualite() | number:'1.2-2' }} DH</strong>).
             </p>
-            <div class="confirm-actions">
+            <div class="confirm-btns">
               <button
                 type="button"
-                class="btn btn-primary"
+                class="btn-action btn-accent"
                 [disabled]="submitting()"
                 (click)="confirmSubmit()">
-                {{ submitting() ? 'Envoi en cours…' : 'Confirmer le dépôt' }}
+                <lucide-icon [img]="icons.Check" [size]="15" />
+                {{ submitting() ? 'Envoi…' : 'Confirmer le dépôt' }}
               </button>
               <button
                 type="button"
-                class="btn btn-beige"
+                class="btn-action btn-ghost"
                 [disabled]="submitting()"
                 (click)="awaitingConfirmation.set(false)">
                 Modifier
@@ -141,261 +146,239 @@ import { CreditApiService } from '../../services/credit-api.service';
         }
       </section>
 
-      <!-- Right: Dark Obsidian Simulation Summary -->
-      <aside class="bank-card-dark sim-summary">
-        <div class="sim-eyebrow">Simulation Indicative</div>
-        <div class="sim-monthly">
-          <span class="sim-monthly-label">Mensualité estimée</span>
-          <div class="sim-monthly-value mono">
-            {{ mensualite() | number:'1.2-2' }} <span>DH</span>
-          </div>
+      <!-- Right: Matte Obsidian Summary -->
+      <aside class="surface-obsidian summary-card">
+        <div class="sum-eyebrow">Estimation mensuelle</div>
+        <div class="sum-figure mono">
+          {{ mensualite() | number:'1.2-2' }} <span>DH / mois</span>
         </div>
 
-        <div class="sim-divider"></div>
+        <div class="sum-rule"></div>
 
-        <div class="sim-metrics">
-          <div class="sim-metric-row">
+        <div class="sum-rows">
+          <div class="sum-row">
             <span>Capital emprunté</span>
             <strong class="mono">{{ montant() | number:'1.2-2' }} DH</strong>
           </div>
-          <div class="sim-metric-row">
-            <span>Intérêts estimés ({{ tauxAnnuel() }}% / an)</span>
+          <div class="sum-row">
+            <span>Intérêts ({{ tauxAnnuel() }}% / an)</span>
             <strong class="mono">{{ interetsTotaux() | number:'1.2-2' }} DH</strong>
           </div>
-          <div class="sim-metric-row total">
-            <span>Coût total du crédit</span>
+          <div class="sum-row total">
+            <span>Coût total</span>
             <strong class="mono">{{ coutTotal() | number:'1.2-2' }} DH</strong>
           </div>
         </div>
 
-        <div class="ratio-bar-wrap">
-          <div class="ratio-bar">
-            <div class="ratio-principal" [style.width.%]="principalPercent()"></div>
-            <div class="ratio-interest" [style.width.%]="100 - principalPercent()"></div>
+        <div class="bar-wrap">
+          <div class="bar-track">
+            <div class="bar-cap" [style.width.%]="principalPercent()"></div>
+            <div class="bar-int" [style.width.%]="100 - principalPercent()"></div>
           </div>
-          <div class="ratio-legend">
-            <span><i class="dot dot-principal"></i> Capital ({{ principalPercent() | number:'1.0-0' }}%)</span>
-            <span><i class="dot dot-interest"></i> Intérêts ({{ 100 - principalPercent() | number:'1.0-0' }}%)</span>
+          <div class="bar-legend">
+            <span><i class="dot cap"></i>Capital {{ principalPercent() | number:'1.0-0' }}%</span>
+            <span><i class="dot int"></i>Intérêts {{ 100 - principalPercent() | number:'1.0-0' }}%</span>
           </div>
         </div>
-
-        <p class="sim-footnote">
-          Simulation à titre indicatif. Le taux définitif et l’accord final sont validés par votre conseiller.
-        </p>
       </aside>
     </div>
   `,
   styles: [`
-    .sim-layout {
+    .sim-grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
+      grid-template-columns: 1.3fr 0.9fr;
       gap: 1.5rem;
       align-items: start;
     }
-    .section-heading {
-      margin: 0 0 1.25rem;
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-    .preset-row {
+    .segmented-track {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0.6rem;
-      margin-bottom: 1.5rem;
+      gap: 0.25rem;
+      padding: 0.25rem;
+      border-radius: 10px;
+      background: var(--bg-beige);
+      margin-bottom: 1.75rem;
     }
-    .preset-pill {
+    .seg-item {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 0.6rem 0.85rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-beige-subtle);
+      justify-content: center;
+      gap: 0.45rem;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .preset-pill.active {
-      background: var(--bg-obsidian);
-      color: #FFFFFF;
-      border-color: var(--bg-obsidian);
+    .seg-item.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(11, 11, 13, 0.08);
     }
-    .slider-block {
-      margin-bottom: 1.5rem;
+    .seg-rate {
+      font-size: 0.74rem;
+      color: var(--accent-cherry);
     }
-    .slider-head {
+    .slider-group {
+      margin-bottom: 1.65rem;
+    }
+    .slider-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.65rem;
     }
-    .slider-head label {
-      font-size: 0.84rem;
+    .slider-top label {
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-secondary);
     }
-    .input-unit {
+    .pill-input {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 0.35rem 0.65rem;
+      gap: 0.35rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
       background: var(--bg-beige-subtle);
     }
-    .input-unit input {
-      width: 115px;
+    .pill-input input {
+      width: 110px;
       border: none;
       background: transparent;
       text-align: right;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       color: var(--text-primary);
     }
-    .input-unit input:focus {
-      outline: none;
-    }
-    .input-unit span {
-      font-size: 0.78rem;
-      font-weight: 600;
+    .pill-input input:focus { outline: none; }
+    .pill-input span {
+      font-size: 0.76rem;
       color: var(--text-muted);
+      font-weight: 600;
     }
-    .bank-range {
+    .range-track {
       width: 100%;
-      accent-color: var(--accent-cherry);
+      accent-color: var(--bg-obsidian);
       cursor: pointer;
     }
-    .range-limits {
+    .range-scale {
       display: flex;
       justify-content: space-between;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
-      margin-top: 0.25rem;
+      margin-top: 0.3rem;
     }
-    .btn-full {
-      width: 100%;
-      padding: 0.8rem 1.25rem;
+    .action-row {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 0.5rem;
     }
-    .confirm-box {
-      background: var(--bg-beige-subtle);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.15rem;
+    .confirm-panel {
+      padding: 1.1rem 1.25rem;
     }
     .confirm-title {
-      margin: 0 0 0.35rem;
-      font-weight: 700;
-      font-size: 0.92rem;
+      margin: 0 0 0.25rem;
+      font-weight: 600;
+      font-size: 0.9rem;
     }
-    .confirm-desc {
-      margin: 0 0 0.9rem;
-      font-size: 0.86rem;
+    .confirm-copy {
+      margin: 0 0 1rem;
+      font-size: 0.84rem;
       color: var(--text-secondary);
     }
-    .confirm-actions {
+    .confirm-btns {
       display: flex;
       gap: 0.65rem;
     }
-    .success-box {
+    .success-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
     }
-    .sim-eyebrow {
-      font-size: 0.72rem;
+    .sum-eyebrow {
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: #A1A1AA;
-      margin-bottom: 1rem;
+      color: #71717A;
+      margin-bottom: 0.5rem;
     }
-    .sim-monthly-label {
-      font-size: 0.84rem;
-      color: #D4D4D8;
-    }
-    .sim-monthly-value {
-      font-size: 2.15rem;
+    .sum-figure {
+      font-size: 2.1rem;
       font-weight: 700;
-      margin-top: 0.25rem;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
     }
-    .sim-monthly-value span {
-      font-size: 1rem;
-      color: #A1A1AA;
+    .sum-figure span {
+      font-size: 0.9rem;
       font-weight: 500;
+      color: #71717A;
     }
-    .sim-divider {
+    .sum-rule {
       height: 1px;
-      background: #27272A;
+      background: #222226;
       margin: 1.35rem 0;
     }
-    .sim-metrics {
+    .sum-rows {
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
-      font-size: 0.88rem;
+      gap: 0.7rem;
+      font-size: 0.85rem;
     }
-    .sim-metric-row {
+    .sum-row {
       display: flex;
       justify-content: space-between;
-      color: #D4D4D8;
+      color: #A1A1AA;
     }
-    .sim-metric-row.total {
-      padding-top: 0.65rem;
+    .sum-row strong {
+      color: #FAF8F5;
+    }
+    .sum-row.total {
+      padding-top: 0.7rem;
       border-top: 1px dashed #27272A;
-      color: #FFFFFF;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
     }
-    .ratio-bar-wrap {
+    .bar-wrap {
       margin-top: 1.5rem;
     }
-    .ratio-bar {
-      height: 8px;
+    .bar-track {
+      height: 6px;
       border-radius: 999px;
       overflow: hidden;
       display: flex;
-      background: #27272A;
+      background: #222226;
     }
-    .ratio-principal {
-      background: var(--accent-cherry);
-    }
-    .ratio-interest {
-      background: var(--accent-violet);
-    }
-    .ratio-legend {
+    .bar-cap { background: var(--accent-cherry); }
+    .bar-int { background: var(--accent-violet); }
+    .bar-legend {
       display: flex;
       justify-content: space-between;
       margin-top: 0.55rem;
-      font-size: 0.76rem;
-      color: #A1A1AA;
+      font-size: 0.74rem;
+      color: #71717A;
     }
     .dot {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
       margin-right: 0.35rem;
     }
-    .dot-principal { background: var(--accent-cherry); }
-    .dot-interest { background: var(--accent-violet); }
-    .sim-footnote {
-      margin: 1.35rem 0 0;
-      font-size: 0.76rem;
-      color: #71717A;
-      line-height: 1.45;
-    }
+    .dot.cap { background: var(--accent-cherry); }
+    .dot.int { background: var(--accent-violet); }
     @media (max-width: 900px) {
-      .sim-layout {
-        grid-template-columns: 1fr;
-      }
+      .sim-grid { grid-template-columns: 1fr; }
     }
   `]
 })
 export class ClientSimulateurComponent {
   private readonly creditApi = inject(CreditApiService);
+  readonly icons = { ArrowRight, Check };
 
   readonly ratePresets = [
     { label: 'Immobilier', rate: 4.5 },

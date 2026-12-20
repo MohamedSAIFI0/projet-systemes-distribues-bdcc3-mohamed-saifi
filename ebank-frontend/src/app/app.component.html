@@ -1,94 +1,131 @@
-<header class="topbar">
-  <div class="topbar-accent"></div>
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="brand-mark">E</div>
-      <div class="brand-text">
-        <span class="brand-logo">E-Bank</span>
-        <span class="brand-subtitle">Crédit &amp; Patrimoine</span>
-      </div>
-    </div>
-
-    <nav class="nav-links">
-      @if (auth.isClient()) {
-        <a routerLink="/client/simulateur" routerLinkActive="active">Simulateur &amp; Demande</a>
-        <a routerLink="/client/demandes" routerLinkActive="active">Mes Demandes</a>
-        <a routerLink="/client/telegram" routerLinkActive="active">Liaison Telegram</a>
-      }
-      @if (auth.isAdvisor()) {
-        <a routerLink="/conseiller/tableau-de-bord" routerLinkActive="active">Tableau de bord</a>
-      }
-    </nav>
-
-    <div class="user-panel">
-      @if (auth.isClient()) {
-        <div class="notif-wrapper">
-          <button
-            type="button"
-            class="notif-bell"
-            (click)="toggleNotifications()"
-            aria-label="Notifications">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-            </svg>
-            @if (unreadCount() > 0) {
-              <span class="notif-badge">{{ unreadCount() }}</span>
-            }
-          </button>
-
-          @if (notificationsOpen()) {
-            <div class="notif-backdrop" (click)="closeNotifications()"></div>
-            <div class="notif-popover">
-              <div class="notif-popover-header">
-                <span>Notifications</span>
-                <span class="notif-count-pill">{{ unreadCount() }} non lue(s)</span>
-              </div>
-
-              @if (loadingNotifications()) {
-                <div class="notif-empty">Chargement…</div>
-              } @else if (notifications().length === 0) {
-                <div class="notif-empty">Aucune notification pour le moment.</div>
-              } @else {
-                <div class="notif-list">
-                  @for (n of notifications(); track n.id) {
-                    <div class="notif-item" [class.unread]="!n.read">
-                      <div class="notif-item-top">
-                        <span class="badge" [ngClass]="n.statut === 'ACCEPTEE' ? 'badge-accepted' : 'badge-refused'">
-                          {{ n.statut }}
-                        </span>
-                        <span class="mono notif-ref">{{ n.reference }}</span>
-                      </div>
-                      <p class="notif-msg">{{ n.message }}</p>
-                      <div class="notif-item-foot">
-                        <span class="notif-date">{{ n.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
-                        @if (!n.read) {
-                          <button type="button" class="notif-mark-btn" (click)="markRead(n)">
-                            Marquer comme lue
-                          </button>
-                        } @else {
-                          <span class="notif-read-tag">Lue</span>
-                        }
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          }
+<div class="app-frame">
+  <!-- Obsidian Left Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <div class="brand-mark">E</div>
+        <div class="brand-text">
+          <span class="brand-name">E-Bank</span>
+          <span class="brand-sub">Crédit Privé</span>
         </div>
-      }
-
-      <div class="user-identity">
-        <span class="user-name">{{ auth.fullName }}</span>
-        <span class="user-role">{{ roleLabel() }}</span>
       </div>
 
-      <button type="button" class="btn-logout" (click)="auth.logout()">Déconnexion</button>
+      <div class="nav-section-label">Navigation</div>
+      <nav class="side-nav">
+        @if (auth.isClient()) {
+          <a routerLink="/client/simulateur" routerLinkActive="active">
+            <lucide-icon [img]="icons.SlidersHorizontal" [size]="17" />
+            <span>Simulateur</span>
+          </a>
+          <a routerLink="/client/demandes" routerLinkActive="active">
+            <lucide-icon [img]="icons.FileText" [size]="17" />
+            <span>Mes Demandes</span>
+          </a>
+          <a routerLink="/client/telegram" routerLinkActive="active">
+            <lucide-icon [img]="icons.Send" [size]="17" />
+            <span>Telegram</span>
+          </a>
+        }
+        @if (auth.isAdvisor()) {
+          <a routerLink="/conseiller/tableau-de-bord" routerLinkActive="active">
+            <lucide-icon [img]="icons.LayoutDashboard" [size]="17" />
+            <span>Tableau de bord</span>
+          </a>
+        }
+      </nav>
     </div>
-  </div>
-</header>
 
-<main class="page-shell">
-  <router-outlet />
-</main>
+    <div class="sidebar-foot">
+      <div class="user-card">
+        <div class="user-avatar">{{ initials() }}</div>
+        <div class="user-meta">
+          <span class="user-name">{{ auth.fullName }}</span>
+          <span class="user-role">{{ roleLabel() }}</span>
+        </div>
+        <button
+          type="button"
+          class="icon-logout"
+          (click)="auth.logout()"
+          title="Déconnexion"
+          aria-label="Déconnexion">
+          <lucide-icon [img]="icons.LogOut" [size]="16" />
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Canvas -->
+  <div class="workspace">
+    <header class="utility-bar">
+      <div class="utility-left">
+        <span class="env-dot"></span>
+        <span class="utility-brand">Espace Sécurisé</span>
+      </div>
+
+      <div class="utility-right">
+        @if (auth.isClient()) {
+          <div class="notif-wrapper">
+            <button
+              type="button"
+              class="bell-trigger"
+              (click)="toggleNotifications()"
+              aria-label="Notifications">
+              <lucide-icon [img]="icons.Bell" [size]="17" />
+              @if (unreadCount() > 0) {
+                <span class="bell-badge mono">{{ unreadCount() }}</span>
+              }
+            </button>
+
+            @if (notificationsOpen()) {
+              <div class="notif-backdrop" (click)="closeNotifications()"></div>
+              <div class="notif-popover">
+                <div class="notif-head">
+                  <span>Notifications</span>
+                  <span class="notif-pill">{{ unreadCount() }} non lue(s)</span>
+                </div>
+
+                @if (loadingNotifications()) {
+                  <div class="notif-empty">Chargement…</div>
+                } @else if (notifications().length === 0) {
+                  <div class="notif-empty">Aucune notification.</div>
+                } @else {
+                  <div class="notif-list">
+                    @for (n of notifications(); track n.id) {
+                      <div class="notif-item" [class.unread]="!n.read">
+                        <div class="notif-top">
+                          <span
+                            class="status-pill"
+                            [ngClass]="n.statut === 'ACCEPTEE' ? 'status-accepted' : 'status-refused'">
+                            <span class="status-dot"></span>
+                            {{ n.statut }}
+                          </span>
+                          <span class="mono notif-ref">{{ n.reference }}</span>
+                        </div>
+                        <p class="notif-msg">{{ n.message }}</p>
+                        <div class="notif-foot">
+                          <span>{{ n.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                          @if (!n.read) {
+                            <button type="button" class="btn-inline primary" (click)="markRead(n)">
+                              <lucide-icon [img]="icons.Check" [size]="13" />
+                              Marquer comme lue
+                            </button>
+                          } @else {
+                            <span class="read-label">Lue</span>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </header>
+
+    <main class="content-area">
+      <router-outlet />
+    </main>
+  </div>
+</div>

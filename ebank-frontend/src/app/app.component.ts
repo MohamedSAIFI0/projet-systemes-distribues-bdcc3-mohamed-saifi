@@ -1,6 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  Bell,
+  Check,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Send,
+  SlidersHorizontal,
+  LucideAngularModule
+} from 'lucide-angular';
 import { Subscription, interval } from 'rxjs';
 import { NotificationItem } from './models/credit.model';
 import { AuthService } from './services/auth.service';
@@ -9,13 +19,23 @@ import { NotificationApiService } from './services/notification-api.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
   private readonly notificationApi = inject(NotificationApiService);
+
+  readonly icons = {
+    Bell,
+    Check,
+    FileText,
+    LayoutDashboard,
+    LogOut,
+    Send,
+    SlidersHorizontal
+  };
 
   unreadCount = signal(0);
   notifications = signal<NotificationItem[]>([]);
@@ -33,6 +53,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.pollSub?.unsubscribe();
+  }
+
+  initials(): string {
+    const parts = (this.auth.fullName || 'EB').trim().split(/\s+/);
+    return parts.slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('');
   }
 
   roleLabel(): string {

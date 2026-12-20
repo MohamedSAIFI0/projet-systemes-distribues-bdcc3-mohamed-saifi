@@ -1,80 +1,63 @@
-<div class="page-header">
-  <div class="page-eyebrow">Pilotage &amp; Décisions</div>
-  <h1 class="page-title">Tableau de bord Conseiller</h1>
-  <p class="page-subtitle">Analysez les dossiers entrants, rendez vos décisions et consultez la piste d’audit.</p>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Tableau de bord Conseiller</h1>
+    <p class="page-subtitle">Supervisez les demandes entrantes, rendez vos décisions et consultez l’audit Kafka.</p>
+  </div>
 </div>
 
 @if (dashboard(); as stats) {
-  <section class="kpi-grid">
-    <div class="bank-card-dark kpi-card">
-      <span class="kpi-label">En attente</span>
-      <strong class="kpi-value mono">{{ stats.enAttente }}</strong>
+  <section class="metric-strip surface-card">
+    <div class="metric-cell">
+      <span class="metric-label">En attente</span>
+      <strong class="metric-val mono">{{ stats.enAttente }}</strong>
     </div>
-    <div class="bank-card kpi-card">
-      <span class="kpi-label">Acceptées</span>
-      <strong class="kpi-value mono kpi-accepted">{{ stats.acceptees }}</strong>
+    <div class="metric-cell">
+      <span class="metric-label">Acceptées</span>
+      <strong class="metric-val mono accepted">{{ stats.acceptees }}</strong>
     </div>
-    <div class="bank-card kpi-card">
-      <span class="kpi-label">Refusées</span>
-      <strong class="kpi-value mono kpi-refused">{{ stats.refusees }}</strong>
+    <div class="metric-cell">
+      <span class="metric-label">Refusées</span>
+      <strong class="metric-val mono refused">{{ stats.refusees }}</strong>
     </div>
-    <div class="bank-card-beige kpi-card">
-      <span class="kpi-label">Délai moyen</span>
-      <strong class="kpi-value mono">{{ stats.delaiMoyenMinutes | number:'1.1-2' }} min</strong>
-      <span class="kpi-sub mono">{{ stats.delaiMoyenSecondes | number:'1.0-0' }} s</span>
+    <div class="metric-cell">
+      <span class="metric-label">Délai moyen</span>
+      <strong class="metric-val mono">{{ stats.delaiMoyenMinutes | number:'1.1-2' }} <small>min</small></strong>
     </div>
-    <div class="bank-card-beige kpi-card">
-      <span class="kpi-label">Canaux (Web / Telegram)</span>
-      <strong class="kpi-value mono">{{ stats.angularCount }} / {{ stats.telegramCount }}</strong>
-      <span class="kpi-sub">Total : {{ stats.total }}</span>
+    <div class="metric-cell">
+      <span class="metric-label">Web / Telegram</span>
+      <strong class="metric-val mono">{{ stats.angularCount }} <small>/</small> {{ stats.telegramCount }}</strong>
     </div>
   </section>
 }
 
-<section class="bank-card filters-card">
-  <div class="filters-grid">
-    <div class="form-group">
-      <label for="fromDate">Période du</label>
-      <input id="fromDate" type="date" [(ngModel)]="fromDate" (change)="loadData()" />
-    </div>
-    <div class="form-group">
-      <label for="toDate">Au</label>
-      <input id="toDate" type="date" [(ngModel)]="toDate" (change)="loadData()" />
-    </div>
-    <div class="form-group">
-      <label for="statusFilter">Statut</label>
-      <select id="statusFilter" [(ngModel)]="statusFilter" (change)="loadData()">
-        <option value="">Tous</option>
-        <option value="EN_ATTENTE">En attente</option>
-        <option value="ACCEPTEE">Acceptée</option>
-        <option value="REFUSEE">Refusée</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label for="channelFilter">Canal</label>
-      <select id="channelFilter" [(ngModel)]="channelFilter" (change)="loadData()">
-        <option value="">Tous</option>
-        <option value="ANGULAR">Angular</option>
-        <option value="TELEGRAM">Telegram</option>
-      </select>
-    </div>
-    <div class="filter-reset">
-      <button type="button" class="btn btn-beige btn-sm" (click)="resetFilters()">Réinitialiser</button>
-    </div>
+<section class="toolbar">
+  <div class="seg-tabs">
+    <button type="button" [class.active]="statusFilter === ''" (click)="setStatusFilter('')">Tous</button>
+    <button type="button" [class.active]="statusFilter === 'EN_ATTENTE'" (click)="setStatusFilter('EN_ATTENTE')">En attente</button>
+    <button type="button" [class.active]="statusFilter === 'ACCEPTEE'" (click)="setStatusFilter('ACCEPTEE')">Acceptées</button>
+    <button type="button" [class.active]="statusFilter === 'REFUSEE'" (click)="setStatusFilter('REFUSEE')">Refusées</button>
+  </div>
+
+  <div class="filter-controls">
+    <input type="date" aria-label="Période du" [(ngModel)]="fromDate" (change)="loadData()" />
+    <input type="date" aria-label="Au" [(ngModel)]="toDate" (change)="loadData()" />
+    <select aria-label="Canal" [(ngModel)]="channelFilter" (change)="loadData()">
+      <option value="">Tous canaux</option>
+      <option value="ANGULAR">Angular</option>
+      <option value="TELEGRAM">Telegram</option>
+    </select>
+    <button type="button" class="btn-inline" (click)="resetFilters()" title="Réinitialiser">
+      <lucide-icon [img]="icons.RotateCcw" [size]="14" />
+    </button>
   </div>
 </section>
 
-<section class="bank-card">
-  <div class="table-header">
-    <h2>Demandes de crédit</h2>
-    <span class="count-pill mono">{{ requests().length }} dossier(s)</span>
-  </div>
-
+<section class="surface-card table-card">
   @if (requests().length === 0) {
     <p class="empty-msg">Aucune demande ne correspond aux critères sélectionnés.</p>
   } @else {
     <div class="table-wrap">
-      <table class="bank-table">
+      <table class="ledger">
         <thead>
           <tr>
             <th>Référence</th>
@@ -84,8 +67,8 @@
             <th>Montant</th>
             <th>Durée</th>
             <th>Statut</th>
-            <th>Motif / Décideur</th>
-            <th>Actions</th>
+            <th>Motif</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -93,24 +76,25 @@
             <tr>
               <td class="mono ref-cell">{{ req.reference }}</td>
               <td><strong>{{ req.clientName }}</strong></td>
-              <td>{{ req.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
-              <td><span class="badge badge-accent">{{ req.canal }}</span></td>
+              <td class="muted">{{ req.createdAt | date:'dd/MM/yyyy · HH:mm' }}</td>
+              <td><span class="canal-tag mono">{{ req.canal }}</span></td>
               <td class="mono"><strong>{{ req.montant | number:'1.2-2' }} DH</strong></td>
               <td class="mono">{{ req.dureeMois }} mois</td>
               <td>
                 <span
-                  class="badge"
+                  class="status-pill"
                   [ngClass]="{
-                    'badge-pending': req.statut === 'EN_ATTENTE',
-                    'badge-accepted': req.statut === 'ACCEPTEE',
-                    'badge-refused': req.statut === 'REFUSEE'
+                    'status-pending': req.statut === 'EN_ATTENTE',
+                    'status-accepted': req.statut === 'ACCEPTEE',
+                    'status-refused': req.statut === 'REFUSEE'
                   }">
+                  <span class="status-dot"></span>
                   {{ req.statut }}
                 </span>
               </td>
               <td>
                 @if (req.motifDecision) {
-                  <div class="decision-meta">
+                  <div class="motif-wrap">
                     <span>{{ req.motifDecision }}</span>
                     <small>{{ req.decidedBy }}</small>
                   </div>
@@ -118,14 +102,16 @@
                   <span class="muted">—</span>
                 }
               </td>
-              <td>
+              <td class="actions-cell">
                 <div class="row-actions">
                   @if (req.statut === 'EN_ATTENTE') {
-                    <button type="button" class="btn btn-primary btn-sm" (click)="openDecision(req)">
+                    <button type="button" class="btn-inline primary" (click)="openDecision(req)">
+                      <lucide-icon [img]="icons.SlidersHorizontal" [size]="14" />
                       Traiter
                     </button>
                   }
-                  <button type="button" class="btn btn-beige btn-sm" (click)="loadAudit(req.reference)">
+                  <button type="button" class="btn-inline" (click)="loadAudit(req.reference)">
+                    <lucide-icon [img]="icons.History" [size]="14" />
                     Historique
                   </button>
                 </div>
@@ -138,25 +124,26 @@
   }
 </section>
 
-<!-- Decision Modal -->
 @if (selectedRequest(); as target) {
   <div class="drawer-backdrop" (click)="cancelDecision()"></div>
   <div class="modal-card" role="dialog" aria-modal="true">
     <div class="drawer-head">
       <div>
-        <div class="page-eyebrow">Décision Conseiller</div>
+        <span class="drawer-eyebrow">Décision Conseiller</span>
         <h3 class="mono">{{ target.reference }}</h3>
       </div>
-      <button type="button" class="btn btn-beige btn-sm" (click)="cancelDecision()">Fermer</button>
+      <button type="button" class="icon-close" (click)="cancelDecision()" aria-label="Fermer">
+        <lucide-icon [img]="icons.X" [size]="17" />
+      </button>
     </div>
 
-    <div class="bank-card-beige target-summary">
+    <div class="surface-beige target-summary">
       <div><span>Client</span><strong>{{ target.clientName }}</strong></div>
       <div><span>Montant</span><strong class="mono">{{ target.montant | number:'1.2-2' }} DH</strong></div>
       <div><span>Durée</span><strong class="mono">{{ target.dureeMois }} mois</strong></div>
     </div>
 
-    <div class="form-group">
+    <div class="field form-gap">
       <label for="decisionStatus">Décision</label>
       <select id="decisionStatus" [(ngModel)]="decisionStatus">
         <option value="ACCEPTEE">ACCEPTEE</option>
@@ -164,8 +151,8 @@
       </select>
     </div>
 
-    <div class="form-group">
-      <label for="decisionMotif">Motif de la décision</label>
+    <div class="field form-gap">
+      <label for="decisionMotif">Motif</label>
       <textarea
         id="decisionMotif"
         rows="3"
@@ -174,50 +161,55 @@
     </div>
 
     @if (decisionError()) {
-      <div class="alert alert-error">{{ decisionError() }}</div>
+      <div class="notice notice-error">{{ decisionError() }}</div>
     }
 
     <div class="drawer-actions">
-      <button type="button" class="btn btn-primary" [disabled]="savingDecision()" (click)="submitDecision()">
-        {{ savingDecision() ? 'Enregistrement…' : 'Valider la décision' }}
-      </button>
-      <button type="button" class="btn btn-beige" [disabled]="savingDecision()" (click)="cancelDecision()">
+      <button type="button" class="btn-action btn-ghost" [disabled]="savingDecision()" (click)="cancelDecision()">
         Annuler
+      </button>
+      <button type="button" class="btn-action btn-obsidian" [disabled]="savingDecision()" (click)="submitDecision()">
+        <lucide-icon [img]="icons.Check" [size]="15" />
+        {{ savingDecision() ? 'Enregistrement…' : 'Valider la décision' }}
       </button>
     </div>
   </div>
 }
 
-<!-- Audit Slide-over Drawer -->
 @if (auditReference(); as ref) {
   <div class="drawer-backdrop" (click)="closeAudit()"></div>
   <aside class="slide-drawer" role="dialog" aria-modal="true">
     <div class="drawer-head">
       <div>
-        <div class="page-eyebrow">Piste d’Audit Kafka</div>
+        <span class="drawer-eyebrow">Piste d’Audit Kafka</span>
         <h3 class="mono">{{ ref }}</h3>
       </div>
-      <button type="button" class="btn btn-beige btn-sm" (click)="closeAudit()">Fermer</button>
+      <button type="button" class="icon-close" (click)="closeAudit()" aria-label="Fermer">
+        <lucide-icon [img]="icons.X" [size]="17" />
+      </button>
     </div>
 
     @if (loadingAudit()) {
-      <p class="empty-msg">Chargement de l’historique…</p>
+      <p class="empty-msg">Chargement…</p>
     } @else if (auditError()) {
-      <div class="alert alert-error">{{ auditError() }}</div>
+      <div class="notice notice-error">{{ auditError() }}</div>
     } @else if (auditEntries().length === 0) {
-      <p class="empty-msg">Aucun événement d’audit enregistré pour cette référence.</p>
+      <p class="empty-msg">Aucun événement enregistré.</p>
     } @else {
       <div class="timeline">
         @for (entry of auditEntries(); track entry.id) {
           <div class="timeline-item">
             <div class="timeline-dot"></div>
-            <div class="timeline-content bank-card-beige">
+            <div class="timeline-body surface-beige">
               <div class="timeline-top">
                 <span class="mono timeline-event">{{ entry.eventType }}</span>
-                <span class="badge badge-accent">{{ entry.statut || '—' }}</span>
+                <span class="status-pill status-accepted">
+                  <span class="status-dot"></span>
+                  {{ entry.statut || '—' }}
+                </span>
               </div>
               <div class="timeline-meta">
-                <span>{{ entry.occurredAt | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+                <span>{{ entry.occurredAt | date:'dd/MM/yyyy · HH:mm:ss' }}</span>
                 <span>•</span>
                 <span>{{ entry.actor || 'Système' }}</span>
                 <span>•</span>
