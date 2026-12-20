@@ -38,6 +38,8 @@ export interface TelegramLinkStatus {
   telegramUsername?: string;
   linkedAt?: string;
   clientName?: string;
+  pendingCode?: string;
+  pendingCodeExpiresAt?: string;
 }
 
 export interface NotificationItem {
